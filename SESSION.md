@@ -36,6 +36,21 @@ like a real auto-reply rather than a padded one-liner, and the single
 sentence keeps the deadpan intact — a second sentence would explain the
 joke and deflate it.
 
+## Editor's note (revision pass)
+
+This pass left the entry line untouched and reworked everything around
+it: `main.py` was rebuilt around a check-then-emit split with the reply
+held as one literal, and the README now walks the joke beat by beat
+instead of arguing for it in the abstract. The reason for keeping hands
+off the sentence itself is the nested quote. "he is covering for me"
+does three jobs in five words: it proves Priya is away too, it names
+the original sender as her supposed cover (that quiet "he"), and it
+lets the reader -- not the narrator -- discover that the coverage plan
+is a circle. Explain any of that inside the line and the deadpan
+collapses; quote it and the contradiction indicts itself. The closing
+clause then only has to reframe the loop as a plan completed, which is
+why January 1 lands as a confession rather than a date stamp.
+
 ## Package
 
 - `main.py` — stdlib only; validates single line, 1–280 chars, one

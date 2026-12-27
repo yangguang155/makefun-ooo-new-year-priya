@@ -1,41 +1,45 @@
 #!/usr/bin/env python3
-"""Write the single out-of-office reply line for this make.fun entry.
+"""Emit this entry's auto-reply and nothing else.
 
-The entry is one sentence that behaves like a real auto-reply: it redirects
-urgent senders to a named colleague. The joke arrives through the nested
-quote inside that colleague's own auto-reply, which points straight back,
-and through the closing admission that this mutual redirection is the only
-work either person had planned for January 1.
+Think of the file as a tiny mail rule: one fixed message goes out,
+pointing urgent senders at Priya. Her quoted reply points back here,
+so the pair of inboxes politely cover for each other while nobody
+works. The code below only guards the contest shape -- one line,
+one sentence, within the character budget -- then drops the text
+where the runner expects to find it.
 """
 
 import os
-from pathlib import Path
+import sys
 
-ENTRY = (
-    'For urgent matters please contact Priya, whose out-of-office reply '
-    'says "he is covering for me," completing the only work either of us '
-    'planned for January 1.'
-)
+# One literal, so source and entry.txt match byte for byte.
+REPLY = 'For urgent matters please contact Priya, whose out-of-office reply says "he is covering for me," completing the only work either of us planned for January 1.'
 
 
-def validate(text: str) -> None:
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(text) <= 280:
-        raise ValueError(f"entry must be 1-280 characters, got {len(text)}")
-    # One sentence: exactly one sentence-ending period, at the very end.
-    # (The quoted fragment ends with a comma, so it adds no extra period.)
-    if not text.endswith(".") or text.count(".") != 1:
-        raise ValueError("entry must be exactly one sentence ending in a period")
+def check(reply):
+    """Reject anything that would break the one-line entry format."""
+    problems = []
+    if "\n" in reply or "\r" in reply:
+        problems.append("contains a line break")
+    if not 1 <= len(reply) <= 280:
+        problems.append(f"length {len(reply)} is outside 1-280")
+    # A lone full stop, saved for the very end. The quoted clause ends
+    # on a comma, so it never starts a second sentence of its own.
+    if reply.count(".") != 1 or not reply.endswith("."):
+        problems.append("is not a single sentence ending in a period")
+    if problems:
+        sys.exit("invalid entry: " + "; ".join(problems))
 
 
-def main() -> None:
-    validate(ENTRY)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    # Write exactly the line, with no trailing newline.
-    (output_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")
+def emit(reply):
+    """Write the reply verbatim -- no newline tacked on at the end."""
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="") as handle:
+        handle.write(reply)
 
 
 if __name__ == "__main__":
-    main()
+    check(REPLY)
+    emit(REPLY)
